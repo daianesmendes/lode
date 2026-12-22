@@ -105,3 +105,16 @@ def test_models_without_coefficients_have_no_reasons(conn):  # noqa: F811
     assert conn.execute("select count(*) from company_score where reasons is null").fetchone() == (
         3,
     )
+
+
+def test_state_owned_companies_are_left_out_of_the_ranking(conn):  # noqa: F811
+    conn.execute("truncate load_info")
+    setup_companies(conn)
+    # the richest one, first in the ranking until now, becomes an "empresa pública"
+    conn.execute("update company set legal_nature = '2011' where cnpj_basico = '11111111'")
+    frame = toy_frame()
+    result = score(conn, logistic().fit(frame[FEATURES], frame["won"]), "abc123", {})
+    assert result["companies"] == 2
+    rows = conn.execute("select cnpj_basico, rank from company_score order by rank").fetchall()
+    assert rows == [("33333333", 1), ("22222222", 2)]  # ranks start at 1, with no gap
+    assert conn.execute("select sum(companies) from city_score").fetchone() == (2,)

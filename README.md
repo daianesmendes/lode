@@ -182,7 +182,16 @@ uv run python -m lode.model score
 The holdout has done its job (measuring) once training ends, so the model that scores companies
 is refit on all 109,041 labeled rows with the hyperparameters chosen by cross-validation.
 Scoring uses today's cutoff (the month after the Receita snapshot), so companies opened in the
-last year are scored too. Each score comes with its reasons: in a logistic regression a
+last year are scored too.
+
+**State-owned companies are left out of the ranking.** SERPRO (federal) and IMA (Campinas) used
+to be first and second, which is true but useless: they are part of the government, so selling
+to it is what they exist for, and they are not prospects. The rule reads the legal nature in the
+Receita data (2011, 2038 and government bodies, `is_state_owned` in `src/lode/sector.py`), not a
+list of names. It removes 5 of the 133,729 companies. They stay in the training data, so the
+results above did not change.
+
+Each score comes with its reasons: in a logistic regression a
 company's log-odds split exactly into one contribution per feature, measured against the
 average company.
 
@@ -212,7 +221,7 @@ Choices worth explaining:
   against the average company: for TOTVS, capital adds +4.3 and age +1.8.
 - **Expected winners per city.** The sum of the probabilities of a city's companies. Since the
   scores are calibrated, it estimates how many of them will win a contract next year. Over the
-  whole state it adds up to 1,107, close to the 1,015 winners of the last year.
+  whole state it adds up to 1,104, close to the 1,011 winners of the last year.
 - **Fast without a cache.** Listing, filters and name search answer in under 100 ms on 133k
   companies (city totals in about 300 ms): each company's trade name and city are copied next
   to its score at load time, the page and the total are separate queries (so the page walks

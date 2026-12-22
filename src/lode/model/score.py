@@ -3,6 +3,10 @@
 Training looked at companies on a past cutoff and checked what happened next. Scoring uses the
 same features, built for today's cutoff (the month after the Receita snapshot), to estimate the
 next 12 months. Companies opened in the last year, absent from training, are scored too.
+
+State-owned companies are left out of the ranking. Lode looks for prospects, and they are part
+of the government: selling to it is what they exist for, often without a public tender. They
+stay in training, where they are too few to matter.
 """
 
 import hashlib
@@ -17,6 +21,7 @@ from sklearn.pipeline import Pipeline
 from lode.etl.load import SCHEMA
 from lode.model.features import build
 from lode.model.pipeline import CATEGORIES, FEATURES, to_frame
+from lode.sector import is_state_owned
 
 MAIN_ESTABLISHMENT = """
 update company_score s
@@ -88,6 +93,7 @@ def score(
 ) -> dict[str, object]:
     cutoff = cutoff_for(conn)
     frame = to_frame(build(conn, cutoff, None))
+    frame = frame[~frame["legal_nature"].map(is_state_owned)]
     probabilities = model.predict_proba(frame[FEATURES])[:, 1]
     ranks = (-probabilities).argsort(kind="stable").argsort() + 1
     explained = reasons(model, frame) or [None] * len(frame)

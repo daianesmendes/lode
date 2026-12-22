@@ -46,3 +46,13 @@ SOFTWARE = Sector(
     # One state keeps the demo inside a free-tier database (~500 MB).
     states=("SP",),
 )
+
+
+# Companies owned by the government itself: "empresa pública" (2011, like SERPRO) and "sociedade
+# de economia mista" (2038, like PRODAM). Codes starting with 1 are government bodies.
+STATE_OWNED_NATURES = {"2011", "2038"}
+
+
+def is_state_owned(legal_nature: str) -> bool:
+    """True for government bodies and state-owned companies, from the Receita legal nature."""
+    return legal_nature in STATE_OWNED_NATURES or legal_nature.startswith("1")

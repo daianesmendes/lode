@@ -1,6 +1,6 @@
 import pytest
 
-from lode.sector import SOFTWARE, normalize_cnae
+from lode.sector import SOFTWARE, is_state_owned, normalize_cnae
 
 
 @pytest.mark.parametrize(
@@ -25,3 +25,11 @@ def test_software_sector_is_cnae_division_62():
 def test_sector_membership():
     assert SOFTWARE.includes("6201-5/01")
     assert not SOFTWARE.includes("4120-4/00")  # building construction
+
+
+def test_state_owned_is_decided_by_legal_nature():
+    assert is_state_owned("2011")  # empresa pública
+    assert is_state_owned("2038")  # sociedade de economia mista
+    assert is_state_owned("1244")  # a city hall
+    assert not is_state_owned("2046")  # listed company, privately owned
+    assert not is_state_owned("2062")  # limited company, the most common
