@@ -41,18 +41,18 @@ The first version focuses on **software and IT services companies (CNAE 62) in S
 
 ## Data
 
-Loaded from the Receita Federal open data of **October 2026** (7.8 GB of zipped CSVs, ~66 million
-establishment rows), in about 3.5 minutes on a laptop, streaming straight from the zip files:
+Loaded from the Receita Federal open data of **December 2026** (7.9 GB of zipped CSVs, ~75 million
+establishment rows), in a few minutes on a laptop, streaming straight from the zip files:
 
 | | |
 |---|---|
-| Companies (CNAE 62 as main activity, active, São Paulo) | 133,729 |
-| Establishments (headquarters + branches) | 134,551 |
+| Companies (CNAE 62 as main activity, active, São Paulo) | 137,022 |
+| Establishments (headquarters + branches) | 137,850 |
 | Database size | 75 MB |
 
 Things the data taught us:
 
-- **Almost no MEI.** Only 3 of 133k companies are MEI (individual micro-entrepreneurs). Not a bug:
+- **Almost no MEI.** Only 5 of 137k companies are MEI (individual micro-entrepreneurs). Not a bug:
   software development and IT consulting are not allowed activities for MEI under Brazilian
   law, so one-person IT businesses register as regular micro companies instead.
 - **Privacy by design (LGPD).** Partner names and CPFs are never stored, only counts and age
@@ -66,8 +66,8 @@ Run it:
 ```bash
 cp .env.example .env                                  # point DATABASE_URL to your Postgres
 uv run python -m lode.etl receita --download          # latest month: download, extract, load
-uv run python -m lode.etl receita --month 2026-10     # files already in data/raw/2026-10
-uv run python -m lode.etl pncp --start 2025-11-01 --end 2026-10-31 --download
+uv run python -m lode.etl receita --month 2026-12     # files already in data/raw/2026-12
+uv run python -m lode.etl pncp --start 2025-12-01 --end 2026-11-30 --download
 uv run python -m lode.etl geo                         # city codes and outlines for the map
 ```
 
@@ -75,14 +75,14 @@ The PNCP API only filters by publication date and is slow (~10 s per page of 500
 contract of each day is cached in `data/pncp/` as a gzipped JSON-lines file. Downloads resume
 from the first missing day, and the cache can be filtered again if the target companies change.
 
-Public contracts published from **November 2025 to October 2026** (365 days):
+Public contracts published from **December 2025 to November 2026** (365 days):
 
 | | |
 |---|---|
-| Contracts published in the PNCP | 2,106,822 |
-| Contracts won by our companies | 9,392 |
-| Companies with at least one contract | 1,015 (0.8%) |
-| Median contract value | R$ 25,680 |
+| Contracts published in the PNCP | 2,093,565 |
+| Contracts won by our companies | 9,384 |
+| Companies with at least one contract | 1,026 (0.7%) |
+| Median contract value | R$ 25,817 |
 
 Things the data taught us:
 
@@ -91,14 +91,15 @@ Things the data taught us:
 - **Very skewed values.** The median contract is about R$ 26 thousand, but the largest single one
   is above R$ 3.8 billion. Totals are meaningless here; medians and counts are not.
 - **Mostly city halls.** Half of the contracts come from municipalities. The API also returns a
-  buyer sphere `N` (620 contracts) that its documentation does not describe; it is kept as is.
+  buyer sphere `N` (636 contracts) that its documentation does not describe; it is kept as is.
 
 ## Model
 
 The question: *looking at a company on 1 November 2025, will it win a public contract in the
 next 12 months?* Features use only what was known on that date; the label is having a contract
 published in the PNCP from November 2025 to October 2026. That leaves 109,041 companies opened
-before the cutoff, of which 981 (0.9%) won.
+before the cutoff, of which 981 (0.9%) won. The model was trained on the October 2026 load, and
+newer months are scored with it: to train again, load that month and its contracts first.
 
 20% of the companies are held out and only reported, never used to decide anything. On the
 other 80%, 5-fold cross-validation picks the hyperparameters and chooses between a logistic
@@ -187,7 +188,7 @@ last year are scored too.
 to be first and second, which is true but useless: they are part of the government, so selling
 to it is what they exist for, and they are not prospects. The rule reads the legal nature in the
 Receita data (2011, 2038 and government bodies, `is_state_owned` in `src/lode/sector.py`), not a
-list of names. It removes 5 of the 133,729 companies. They stay in the training data, so the
+list of names. It removes 5 companies. They stay in the training data, so the
 results above did not change.
 
 Each score comes with its reasons: in a logistic regression a
@@ -303,7 +304,7 @@ uv run python -m lode.site run --top 2000              # check the top companies
 uv run python -m lode.site translate                   # add the Portuguese descriptions
 ```
 
-Of the top 2,000 companies, 1,775 have an e-mail domain worth checking (the rest use free
+Of the top 2,000 companies in the October 2026 ranking, 1,775 have an e-mail domain worth checking (the rest use free
 providers or none). All 1,775 were checked: 1,092 sites were verified as the company's own, and
 241 of those mention public clients.
 
