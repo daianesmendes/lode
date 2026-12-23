@@ -11,6 +11,7 @@ import CompanyList from "./CompanyList";
 import CompanyPanel from "./CompanyPanel";
 import Footer from "./Footer";
 import Header from "./Header";
+import MapBoundary from "./MapBoundary";
 
 // MapLibre needs the browser (WebGL): load it on the client only, in its own bundle.
 const CityMap = dynamic(() => import("./CityMap"), { ssr: false });
@@ -72,11 +73,13 @@ export default function Explorer() {
               <h2 className="font-medium">{t.t("mapTitle")}</h2>
               <span className="text-xs text-muted">{t.t("mapHint")}</span>
             </div>
-            <CityMap
-              cities={cities}
-              selected={city}
-              onSelect={(code) => setCity((current) => (current === code ? null : code))}
-            />
+            <MapBoundary>
+              <CityMap
+                cities={cities}
+                selected={city}
+                onSelect={(code) => setCity((current) => (current === code ? null : code))}
+              />
+            </MapBoundary>
           </section>
           <section className="min-w-0">
             <h2 className="mb-2 font-medium">{t.t("topTitle")}</h2>

@@ -12,6 +12,7 @@ const en = {
   // map
   mapTitle: "Expected winners per city",
   mapHint: "Click a city to filter the list",
+  mapFailed: "This browser could not show the map. The list still works.",
   companies: "companies",
   expectedWinners: "expected winners",
   // list
@@ -67,6 +68,7 @@ const pt: Record<Keys, string> = {
   holdoutPrAuc: "PR-AUC em empresas separadas para teste",
   mapTitle: "Vencedores esperados por cidade",
   mapHint: "Clique numa cidade para filtrar a lista",
+  mapFailed: "Este navegador não conseguiu mostrar o mapa. A lista continua funcionando.",
   companies: "empresas",
   expectedWinners: "vencedores esperados",
   topTitle: "Mais prováveis de ganhar",
