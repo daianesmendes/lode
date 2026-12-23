@@ -6,11 +6,10 @@ millions of public CNPJ records.**
 **Live demo: [lode-9b94.vercel.app](https://lode-9b94.vercel.app)** · API docs:
 [lode-api.vercel.app/docs](https://lode-api.vercel.app/docs)
 
-Sales teams that sell to other businesses usually pay for lead databases. Brazil publishes
-much of that data for free: every registered company (Receita Federal), every public contract
-(PNCP), every economic activity code (IBGE). Lode turns that raw data into a ranked list of
-prospects: a map, filters, and the top 10 companies for each filter, scored by a model and
-checked by an LLM.
+Brazil publishes a lot of company data for free: every registered company (Receita Federal),
+public contracts (PNCP) and economic activity codes (IBGE). Lode turns that raw data into a map,
+filters and a ranked list, scored by a model, with an LLM checking the websites of the top
+companies. It is meant for anyone looking for software companies likely to sell to the government.
 
 The first version focuses on **software and IT services companies (CNAE 62) in São Paulo**.
 
@@ -22,13 +21,12 @@ The first version focuses on **software and IT services companies (CNAE 62) in S
    state, and loads it into Postgres. Public contracts come from the PNCP API.
 2. **Scoring model** — learns what a "good prospect" looks like and scores every company.
    The public demo uses *won a public contract* as the target, measured on held-out data.
-   Uploading your own customer list to find lookalikes is planned.
 3. **API** (FastAPI) — serves the map, filters and rankings. Scores are computed during the
    load, so the API stays light.
 4. **LLM check** (gpt-oss on Groq, with Gemini as fallback) — reads the home page of each top
    company's website and says whether it is really the company's site and what it does,
    evaluated against a hand-labeled set.
-5. **Web app** (Next.js) — the map and the prospect list.
+5. **Web app** (Next.js) — the map and the ranked list.
 
 ## Roadmap
 
