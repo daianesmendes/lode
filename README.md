@@ -48,7 +48,7 @@ establishment rows), in a few minutes on a laptop, streaming straight from the z
 |---|---|
 | Companies (CNAE 62 as main activity, active, São Paulo) | 137,022 |
 | Establishments (headquarters + branches) | 137,850 |
-| Database size | 75 MB |
+| Size of these tables in Postgres | 85 MB |
 
 Things the data taught us:
 
@@ -221,12 +221,13 @@ Choices worth explaining:
   against the average company: for TOTVS, capital adds +4.3 and age +1.8.
 - **Expected winners per city.** The sum of the probabilities of a city's companies. Since the
   scores are calibrated, it estimates how many of them will win a contract next year. Over the
-  whole state it adds up to 1,104, close to the 1,011 winners of the last year.
-- **Fast without a cache.** Listing, filters and name search answer in under 100 ms on 133k
-  companies (city totals in about 300 ms): each company's trade name and city are copied next
-  to its score at load time, the page and the total are separate queries (so the page walks
-  the rank index and stops after `limit` rows), and name search uses trigram indexes
-  (`pg_trgm`), which took it from 540 ms to 4 ms.
+  whole state it adds up to 1,137, close to the 1,022 winners of the last year.
+- **Fast without a cache.** On a laptop with 137k companies, listing, filters and name search
+  answer in about 100 ms or less, and city totals in about 10 ms: each company's trade name and
+  city are copied next to its score at load time, city totals are summed then too, the page and
+  the total are separate queries (so the page walks the rank index and stops after `limit`
+  rows), and name search uses trigram indexes (`pg_trgm`), which took a search for one company
+  from 540 ms to 4 ms.
 
 ## Web app
 
@@ -304,9 +305,9 @@ uv run python -m lode.site run --top 2000              # check the top companies
 uv run python -m lode.site translate                   # add the Portuguese descriptions
 ```
 
-Of the top 2,000 companies in the October 2026 ranking, 1,775 have an e-mail domain worth checking (the rest use free
-providers or none). All 1,775 were checked: 1,092 sites were verified as the company's own, and
-241 of those mention public clients.
+Of the top 2,000 companies in the October 2026 ranking, 1,775 have an e-mail domain worth
+checking (the rest use free providers or none). All 1,775 were checked: 1,092 sites were
+verified as the company's own, and 241 of those mention public clients.
 
 The one-line descriptions are written in English and then translated to Portuguese in batches,
 cached on disk. The evidence is left in the page's own language, so it can be compared with it.
