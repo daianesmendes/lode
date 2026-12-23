@@ -324,6 +324,9 @@ from the root, the web app from `web/`).
 - **Cached at the edge.** The data only changes when it is reloaded, so the API lets Vercel's
   CDN keep each answer for a day: the first request for the full list takes about 3 s from the
   free database, the next ones about 60 ms.
+- **Nothing goes live before the tests pass.** Vercel builds every push to `main`, but its
+  Deployment Checks hold the new version back until the `python` and `web` CI jobs succeed; if
+  one fails, the previous version stays up.
 - **Only the web app may call it from a browser** (CORS): the allowed sites come from
   `LODE_WEB_ORIGINS`.
 
