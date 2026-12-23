@@ -1,6 +1,7 @@
 # Lode
 
-**Lode finds the companies most likely to buy, in a haystack of millions of public CNPJ records.**
+**Lode ranks São Paulo's software companies by their chance of winning a public contract, using
+millions of public CNPJ records.**
 
 **Live demo: [lode-9b94.vercel.app](https://lode-9b94.vercel.app)** · API docs:
 [lode-api.vercel.app/docs](https://lode-api.vercel.app/docs)
@@ -289,7 +290,7 @@ What these numbers taught:
 - **A "yes" on websites is trustworthy; on public clients it is not.** When gpt-oss said a site
   was the company's, it was right 92% of the time. When it said the company sells to
   government, it was right 1 time in 4. So the app shows a verified site with confidence, but
-  for the public sector it shows only the quote from the page, with a warning, and no yes/no
+  for the public sector it shows only the passage the LLM picked, with a warning, and no yes/no
   badge or filter.
 - **The page is untrusted input.** The prompt treats the page text as data, never
   instructions, and asks for the name on the page first, before any verdict.
@@ -346,6 +347,24 @@ uv sync                  # create the environment and install dependencies
 uv run pytest            # run the tests
 uv run ruff check .      # lint
 ```
+
+## How it was built
+
+I built Lode with **Claude Code** as a pair programmer: it wrote most of the code, in small steps
+that I discussed before and reviewed after. The decisions were mine, among them:
+
+- **Logistic regression over boosting:** boosting was not better on the same folds, and every
+  score had to be explainable.
+- **Every score shows its reasons:** that is how micro companies with absurd 98% scores were
+  caught.
+- **100 websites labeled by hand:** I compared the LLM with a simple rule before trusting it. The
+  70 test labels were made without seeing its answers and never changed.
+- **Government clients shown as a passage to check, never as a badge:** when the LLM said "yes"
+  there, it was right only 1 time in 4.
+- **State-owned companies out of the ranking:** the model was right about them, but they are not
+  prospects.
+- **No e-mails, phones, addresses or partner names in the public demo,** even though the source
+  data is public.
 
 ## License
 
