@@ -52,6 +52,7 @@ export type CompanyDetail = Company & {
     domain: string;
     verified: boolean;
     what_it_does: string | null;
+    what_it_does_pt: string | null;
     public_sector_evidence: string | null;
   } | null;
 };

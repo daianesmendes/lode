@@ -160,3 +160,5 @@ create table if not exists site_check (
     prompt_version   text not null,
     checked_at       timestamptz not null default now()
 );
+-- what_it_does in Portuguese (python -m lode.site translate); null until translated
+alter table site_check add column if not exists what_it_does_pt text;

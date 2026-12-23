@@ -43,7 +43,7 @@ const en = {
   siteVerified: "Website verified",
   siteNotVerified: "We could not confirm this company's website.",
   siteChecked: "Checked by an LLM from the domain of the registered e-mail.",
-  publicEvidence: "The site mentions public clients:",
+  publicEvidence: "Possible mention of public clients. Passage picked by the AI, in the original language:",
   checkYourself: "Check it yourself: this signal is often wrong.",
   // footer
   howTitle: "How it works",
@@ -96,7 +96,7 @@ const pt: Record<Keys, string> = {
   siteVerified: "Site verificado",
   siteNotVerified: "Não conseguimos confirmar o site desta empresa.",
   siteChecked: "Conferido por um LLM a partir do domínio do e-mail cadastrado.",
-  publicEvidence: "O site menciona clientes públicos:",
+  publicEvidence: "Possível menção a clientes públicos. Trecho apontado pela IA, no idioma original:",
   checkYourself: "Vale conferir: esse sinal costuma errar.",
   howTitle: "Como funciona",
   howText:

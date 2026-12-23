@@ -148,6 +148,7 @@ function Reasons({ reasons, t }: { reasons: { feature: string; contribution: num
 }
 
 function Website({ site, t }: { site: NonNullable<CompanyDetail["website"]>; t: Translator }) {
+  const about = (t.lang === "pt" && site.what_it_does_pt) || site.what_it_does;
   return (
     <section>
       <h3 className="mb-1 text-sm font-medium">{t.t("website")}</h3>
@@ -159,11 +160,12 @@ function Website({ site, t }: { site: NonNullable<CompanyDetail["website"]>; t: 
               {new URL(site.url).hostname.replace(/^www\./, "")}
             </a>
           </p>
-          {site.what_it_does && <p>{site.what_it_does}</p>}
+          {about && <p>{about}</p>}
           {site.public_sector_evidence && (
             <blockquote className="rounded-md border border-line bg-subtle p-2 text-xs">
-              <span className="text-muted">{t.t("publicEvidence")}</span> “
-              {site.public_sector_evidence.replace(/^["“'\s]+|["”'\s]+$/g, "")}”
+              {/* no quotes of our own: the LLM sometimes mixes its words with the page's */}
+              <span className="block text-muted">{t.t("publicEvidence")}</span>
+              {site.public_sector_evidence}
               <span className="mt-1 block text-muted">{t.t("checkYourself")}</span>
             </blockquote>
           )}

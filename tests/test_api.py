@@ -237,17 +237,20 @@ def test_company_detail_shows_the_checked_website(db, client):
     load_companies(db)
     db.execute(
         "insert into site_check (cnpj_basico, domain, url, readable, page_company, "
-        "is_company_site, public_sector, what_it_does, evidence, model, prompt_version) values "
+        "is_company_site, public_sector, what_it_does, what_it_does_pt, evidence, model, "
+        "prompt_version) values "
         "('11111111', 'alfa.com.br', 'https://alfa.com.br', true, 'Alfa', 'yes', 'yes', "
-        "'ERP for city halls.', 'clientes: prefeituras', 'gpt-oss', 'v1'), "
+        "'ERP for city halls.', 'ERP para prefeituras.', 'clientes: prefeituras', "
+        "'gpt-oss', 'v1'), "
         "('33333333', 'contabil.com.br', 'https://contabil.com.br', true, 'Contabil', 'no', "
-        "'unclear', 'Accounting.', 'Contabil Assessoria', 'gpt-oss', 'v1')"
+        "'unclear', 'Accounting.', 'Contabilidade.', 'Contabil Assessoria', 'gpt-oss', 'v1')"
     )
     assert client.get("/companies/11111111").json()["website"] == {
         "url": "https://alfa.com.br",
         "domain": "alfa.com.br",
         "verified": True,
         "what_it_does": "ERP for city halls.",
+        "what_it_does_pt": "ERP para prefeituras.",
         "public_sector_evidence": "clientes: prefeituras",
     }
     # someone else's site: no summary and no public-sector quote leak into the company's page
@@ -256,6 +259,7 @@ def test_company_detail_shows_the_checked_website(db, client):
         "domain": "contabil.com.br",
         "verified": False,
         "what_it_does": None,
+        "what_it_does_pt": None,
         "public_sector_evidence": None,
     }
     assert client.get("/companies/22222222").json()["website"] is None  # never checked

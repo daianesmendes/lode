@@ -3,6 +3,7 @@
 uv run python -m lode.site label     # label the evaluation sample by hand (resumable)
 uv run python -m lode.site eval      # LLM vs hand labels vs a simple rule, on the dev split
 uv run python -m lode.site run       # check the top companies' sites and store the answers
+uv run python -m lode.site translate # then add the Portuguese descriptions (after every run)
 """
 
 import argparse
@@ -25,11 +26,13 @@ from lode.site.check import check
 from lode.site.guidelines import rules_text
 from lode.site.llm import NoModelAnswered, endpoints_from_env
 from lode.site.page import cached, client, readable
+from lode.site.translate import translate_all
 
 TOP = 2000
 CACHE = Path("data/sites")
 LABELS = Path("evals/site_labels.csv")
 ANSWERS = Path("data/site_answers")
+TRANSLATIONS = Path("data/site_translations.json")
 
 
 def connect() -> psycopg.Connection:
@@ -237,6 +240,26 @@ def run_checks(args: argparse.Namespace) -> None:
     print(f"stored {len(rows)} checks ({verified} verified sites); {failed} left for a later run")
 
 
+def run_translate(args: argparse.Namespace) -> None:
+    """Add the Portuguese description to every verified site. `run` rewrites the table, so this
+    comes after it; translations are cached on disk and cost nothing the second time."""
+    with connect() as conn:
+        conn.execute(SCHEMA.read_text())
+        rows = conn.execute(
+            "select cnpj_basico, what_it_does from site_check "
+            "where is_company_site = 'yes' and what_it_does <> '' order by cnpj_basico"
+        ).fetchall()
+    with httpx.Client(timeout=60) as api:
+        done = translate_all(
+            api, endpoints_from_env(), [text for _, text in rows], TRANSLATIONS,
+            log=lambda m: print(f"  {m}", flush=True),
+        )  # fmt: skip
+    ready = [no_nul((done[text], cnpj)) for cnpj, text in rows if text in done]
+    with connect() as conn, conn.cursor() as cur:
+        cur.executemany("update site_check set what_it_does_pt = %s where cnpj_basico = %s", ready)
+    print(f"stored {len(ready)} translations; {len(rows) - len(ready)} left for a later run")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="lode.site", description="Website check with an LLM.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -251,6 +274,8 @@ def main() -> None:
     batch = sub.add_parser("run", help="check the top companies and store the answers")
     batch.add_argument("--top", type=int, default=TOP)
     batch.set_defaults(run=run_checks)
+    translation = sub.add_parser("translate", help="add the Portuguese descriptions")
+    translation.set_defaults(run=run_translate)
     args = parser.parse_args()
     args.run(args)
 

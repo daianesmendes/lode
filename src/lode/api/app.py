@@ -72,8 +72,10 @@ class Website(BaseModel):
     domain: str  # from the e-mail the company registered
     verified: bool  # the LLM found it is the company's (or its group's) own site
     what_it_does: str | None  # only for verified sites
+    what_it_does_pt: str | None  # the same sentence in Portuguese, when translated
     # Only the quote, never a yes/no badge: on the test set a "sells to government" answer
     # was right 1 time in 4, so the person judges the evidence themselves.
+    # Kept in the page's own language, so it can be found there.
     public_sector_evidence: str | None
 
 
@@ -110,6 +112,7 @@ group by c.cnpj_basico, s.cnpj_basico
 WEBSITE = """
 select url, domain, is_company_site = 'yes' as verified,
        case when is_company_site = 'yes' then nullif(what_it_does, '') end as what_it_does,
+       case when is_company_site = 'yes' then what_it_does_pt end as what_it_does_pt,
        case when is_company_site = 'yes' and public_sector = 'yes' then nullif(evidence, '') end
            as public_sector_evidence
 from site_check where cnpj_basico = %(cnpj)s

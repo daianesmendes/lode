@@ -301,11 +301,15 @@ resumes where it left off.
 ```bash
 uv run python -m lode.site eval --split dev            # compare the LLM with the rule baseline
 uv run python -m lode.site run --top 2000              # check the top companies' sites
+uv run python -m lode.site translate                   # add the Portuguese descriptions
 ```
 
 Of the top 2,000 companies, 1,775 have an e-mail domain worth checking (the rest use free
 providers or none). All 1,775 were checked: 1,092 sites were verified as the company's own, and
 241 of those mention public clients.
+
+The one-line descriptions are written in English and then translated to Portuguese in batches,
+cached on disk. The evidence is left in the page's own language, so it can be compared with it.
 
 ## Deploy
 
